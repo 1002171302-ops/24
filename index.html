@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שווארמה - אתגר המילים</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #fff7ed;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .arabic-text {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.7rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="max-w-2xl w-full bg-white rounded-3xl shadow-2xl p-6 md:p-10 border-b-8 border-orange-600">
+        <div class="text-center mb-6">
+            <h1 class="text-5xl font-black text-orange-600 mb-2">שווארמה</h1>
+            <p class="text-gray-500 font-medium">זהה את המילה הנכונה בערבית מתוך הקטע</p>
+            <div class="mt-6 flex justify-between items-center px-2">
+                <span id="progress-display" class="text-sm font-bold text-orange-700 bg-orange-100 px-3 py-1 rounded-lg border border-orange-200">שאלה 1/20</span>
+                <span id="score-display" class="text-sm font-bold text-blue-700 bg-blue-100 px-3 py-1 rounded-lg border border-blue-200">ניקוד: 0</span>
+            </div>
+        </div>
+
+        <div id="question-box">
+            <div class="mb-8 text-center bg-orange-50 py-8 rounded-2xl border border-orange-100">
+                <span class="text-gray-400 text-sm block mb-1">כיצד כותבים בערבית:</span>
+                <h2 id="question-text" class="text-5xl font-black text-gray-900">טוען...</h2>
+            </div>
+            
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- האפשרויות יופיעו כאן -->
+            </div>
+        </div>
+
+        <div id="feedback" class="hidden mt-8 p-5 rounded-xl text-center shadow-inner"></div>
+
+        <div id="result-screen" class="hidden text-center space-y-6 py-10">
+            <h2 class="text-4xl font-bold text-orange-600">סיימת את האתגר!</h2>
+            <p id="final-score-text" class="text-2xl text-gray-700 font-semibold"></p>
+            <button onclick="restartGame()" class="bg-orange-600 hover:bg-orange-700 text-white px-12 py-4 rounded-full font-bold text-xl transition-all shadow-lg active:scale-95">שחק שוב</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "מנה / ארוחה", options: ["وجبة", "فطور", "غداء", "عشاء"], correct: 0, info: "בערבית: وجبة (וַגְ'בַּה)." },
+            { q: "רחוב", options: ["بيت", "مدرسة", "شارع", "ساحة"], correct: 2, info: "בערבית: شارע (שַׁארִע)." },
+            { q: "פופולרית", options: ["قديمة", "شعبية", "حديثة", "غالية"], correct: 1, info: "בערבית: شعبية (שַׁעְבִּיַה) - פופולרית או עממית." },
+            { q: "ערבית", options: ["عبرية", "عربية", "تركية", "يونانية"], correct: 1, info: "בערבית: عربية (עַרַבִּיַה)." },
+            { q: "דוכנים", options: ["بيوت", "بسطات", "مساجد", "مدارس"], correct: 1, info: "בערבית: بسطات (בַּסְטַאת)." },
+            { q: "שיפוד", options: ["شوكة", "ملعقة", "سيخ", "سكين"], correct: 2, info: "בערבית: سيخ (סִיח')." },
+            { q: "מסתובב", options: ["ثابت", "نازل", "دوار", "طالع"], correct: 2, info: "בערבית: دوار (דַוַואר)." },
+            { q: "בשר", options: ["خبز", "لحم", "ماء", "ملح"], correct: 1, info: "בערבית: לחם (לַחְם)." },
+            { q: "כבש", options: ["خروف", "بقرة", "دجاج", "سمك"], correct: 0, info: "בערבית: ח'רוף (חַ'רוּף)." },
+            { q: "הודו (עוף)", options: ["دجاج", "ديك رومي", "بطة", "وزة"], correct: 1, info: "בערבית: דיכ רומי (דִיכּ רוּמִי)." },
+            { q: "סוגים", options: ["ألوان", "أنواع", "أشكال", "أحجام"], correct: 1, info: "בערבית: אנוואע (אַנְוַואע)." },
+            { q: "ירקות", options: ["فواكه", "لحوم", "خضروات", "حبوب"], correct: 2, info: "בערבית: ח'צ'רוואת (חֻ'צְ'רַוַאת)." },
+            { q: "חמוצים", options: ["مخللات", "حلويات", "مشروبات", "توابل"], correct: 0, info: "בערבית: מוח'ללאת (מֻחַ'לַלַאת)." },
+            { q: "חצילים", options: ["بندورة", "خيار", "باذنجان", "بصل"], correct: 2, info: "בערבית: באד'נג'אן (בַּאדִ'נְגַ'אן)." },
+            { q: "טחינה", options: ["زيت", "طحينة", "خل", "سكر"], correct: 1, info: "בערבית: טחינה (טַחִינַה)." },
+            { q: "חומוס", options: ["فول", "عدس", "حمص", "فاصولياء"], correct: 2, info: "בערבית: חומס (חֻמֻּס)." },
+            { q: "עמבה", options: ["صلصة", "عنبة", "فلفל", "كمون"], correct: 1, info: "בערבית: עמבה (עַמְבַּה)." },
+            { q: "בית", options: ["شارע", "بيت", "سوق", "عمل"], correct: 1, info: "בערבית: בית (בַּיְת)." },
+            { q: "בריאה", options: ["تعبانة", "صحية", "قوية", "سريعة"], correct: 1, info: "בערבית: סחיה (צִחִּיַה)." },
+            { q: "טעימה", options: ["مرة", "حامضة", "لذيذة", "مالحة"], correct: 2, info: "בערבית: לדיד'ה (לַדִ'ידַ'ה)." }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        function loadQuestion() {
+            canAnswer = true;
+            const fb = document.getElementById('feedback');
+            fb.classList.add('hidden');
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress-display').innerText = שאלה ${currentQuestion + 1}/20;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn bg-white border-2 border-gray-200 p-5 rounded-xl text-2xl font-bold hover:border-orange-500 hover:bg-orange-50 text-gray-800 shadow-sm text-center arabic-text";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+
+            if (selected === q.correct) {
+                score += 5;
+                buttons[selected].classList.replace('bg-white', 'bg-green-500');
+                buttons[selected].classList.replace('text-gray-800', 'text-white');
+                feedback.innerHTML = <span class="text-2xl">✓ נכון!</span><br>${q.info};
+                feedback.className = "mt-8 p-5 rounded-xl text-center font-bold bg-green-100 text-green-800 block border border-green-200";
+            } else {
+                buttons[selected].classList.replace('bg-white', 'bg-red-500');
+                buttons[selected].classList.replace('text-gray-800', 'text-white');
+                buttons[q.correct].classList.replace('bg-white', 'bg-green-100');
+                buttons[q.correct].classList.add('border-green-500');
+                feedback.innerHTML = <span class="text-2xl">✗ טעות...</span><br>${q.info};
+                feedback.className = "mt-8 p-5 rounded-xl text-center font-bold bg-red-100 text-red-800 block border border-red-200";
+            }
+
+            document.getElementById('score-display').innerText = ניקוד: ${score};
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 3000);
+        }
+
+        function showResults() {
+            document.getElementById('question-box').classList.add('hidden');
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score-text').innerText = סיימת את אתגר 20 המילים עם ${score} נקודות!;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('score-display').innerText = ניקוד: 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('question-box').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
